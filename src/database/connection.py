@@ -24,3 +24,15 @@ SessionLocal = sessionmaker(
     autoflush=False,
     autocommit=False
 )
+
+def get_db():
+    """
+    Provides a database session.
+    Automatically closes the session after use.
+    """
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()
