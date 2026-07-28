@@ -1,13 +1,18 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
 from sqlalchemy import text
 
 from src.database.connection import engine
 
 
-def test_database_connection():
+def test_database_connection() -> None:
+    """
+    Test the connection to the MySQL database.
+    """
     try:
         with engine.connect() as connection:
             result = connection.execute(text("SELECT VERSION();"))
-
             version = result.fetchone()
 
             print("=" * 50)
@@ -22,5 +27,37 @@ def test_database_connection():
         print("=" * 50)
 
 
-if __name__ == "__main__":
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Runs once when the application starts and once when it shuts down.
+    """
+
+    print("\n🚀 Starting Student Management System API...\n")
+
+    # Test database connection
     test_database_connection()
+
+    # Application starts here
+    yield
+
+    # Application shuts down here
+    print("\n🛑 Shutting down Student Management System API...\n")
+
+
+app = FastAPI(
+    title="Student Management System API",
+    description="Backend API for managing students.",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+
+@app.get("/")
+def root():
+    """
+    Root endpoint.
+    """
+    return {
+        "message": "Welcome to the Student Management System API!"
+    }
