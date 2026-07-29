@@ -3,7 +3,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from src.database.base import Base
 from src.database.connection import engine
+from src.api.routes.student_routes import router as student_router
 
 
 def test_database_connection() -> None:
@@ -38,6 +40,11 @@ async def lifespan(app: FastAPI):
     # Test database connection
     test_database_connection()
 
+    # Create database tables if they do not exist
+    Base.metadata.create_all(bind=engine)
+
+    print("✅ Database tables are ready.\n")
+
     # Application starts here
     yield
 
@@ -51,6 +58,9 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+# Register all API routes
+app.include_router(student_router)
 
 
 @app.get("/")

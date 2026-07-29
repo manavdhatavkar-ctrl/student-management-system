@@ -21,12 +21,6 @@ class Student(Base):
         autoincrement=True
     )
 
-    student_id: Mapped[str] = mapped_column(
-        String(20),
-        unique=True,
-        nullable=False
-    )
-
     first_name: Mapped[str] = mapped_column(
         String(50),
         nullable=False
@@ -43,29 +37,19 @@ class Student(Base):
         nullable=False
     )
 
-    phone: Mapped[str] = mapped_column(
-        String(15),
-        unique=True
+    course: Mapped[str] = mapped_column(
+        String(100),
+        nullable=False
     )
 
-    gender: Mapped[str] = mapped_column(
-        Enum("Male", "Female", "Other")
+    enrollment_year: Mapped[int] = mapped_column(
+        Integer,
+        nullable=False
     )
 
-    dob: Mapped[Date] = mapped_column(
-        Date
-    )
-
-    department: Mapped[str] = mapped_column(
-        String(100)
-    )
-
-    semester: Mapped[int] = mapped_column(
-        Integer
-    )
-
-    cgpa: Mapped[float] = mapped_column(
-        DECIMAL(3, 2)
+    gpa: Mapped[float] = mapped_column(
+        DECIMAL(3, 2),
+        nullable=False
     )
 
     created_at = mapped_column(
