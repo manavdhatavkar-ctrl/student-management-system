@@ -67,6 +67,92 @@ class StudentService:
 
         return self.repository.get_all()
 
+    def get_paginated_students(
+        self,
+        limit: int,
+        offset: int,
+    ) -> list[Student]:
+        """
+        Retrieve students using pagination.
+        """
+
+        # Validate limit
+        if limit < 1:
+            raise ValueError("Limit must be at least 1.")
+
+        if limit > 100:
+            raise ValueError("Limit cannot exceed 100.")
+
+        # Validate offset
+        if offset < 0:
+            raise ValueError("Offset cannot be negative.")
+
+        return self.repository.get_paginated(
+            limit=limit,
+            offset=offset,
+        )
+
+    def get_sorted_students(
+        self,
+        sort_by: str,
+        order: str,
+    ) -> list[Student]:
+        """
+        Retrieve students sorted by a given field.
+        """
+
+        allowed_fields = [
+            "first_name",
+            "last_name",
+            "email",
+            "course",
+            "enrollment_year",
+            "gpa",
+        ]
+
+        if sort_by not in allowed_fields:
+            raise ValueError(
+                f"Cannot sort by '{sort_by}'."
+            )
+
+        if order.lower() not in ["asc", "desc"]:
+            raise ValueError(
+                "Order must be either 'asc' or 'desc'."
+            )
+
+        return self.repository.get_sorted(
+            sort_by=sort_by,
+            order=order,
+        )
+
+    def count_students(self) -> int:
+        """
+        Return the total number of students.
+        """
+
+        return self.repository.count()
+
+    def student_exists(self, student_id: int) -> bool:
+        """
+        Check whether a student exists.
+        """
+
+        return self.repository.exists(student_id)
+
+    def get_students_by_course(self, course: str) -> list[Student]:
+        """
+        Retrieve all students belonging to a specific course.
+        """
+
+        return self.repository.get_by_course(course)
+
+    def search_students_by_name(self, name: str) -> list[Student]:
+        """
+        Search students by first name.
+        """
+
+        return self.repository.search_by_name(name)
+
     def update_student(
         self,
         student_id: int,

@@ -63,7 +63,7 @@ app = FastAPI(
 app.include_router(student_router)
 
 
-@app.get("/")
+@app.get("/", tags=["Home"])
 def root():
     """
     Root endpoint.

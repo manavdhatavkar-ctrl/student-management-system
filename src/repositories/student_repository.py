@@ -1,4 +1,5 @@
 from typing import Optional
+from sqlalchemy import asc, desc
 
 from sqlalchemy.orm import Session
 
@@ -40,6 +41,73 @@ class StudentRepository:
         return (
             self.db
             .query(Student)
+            .all()
+        )
+
+    def get_paginated(
+        self,
+        limit: int,
+        offset: int,
+    ) -> list[Student]:
+        """
+        Retrieve students using pagination.
+        """
+
+        return (
+            self.db
+            .query(Student)
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
+
+    def get_sorted(
+        self,
+        sort_by: str,
+        order: str,
+    ) -> list[Student]:
+        """
+        Retrieve students sorted by a given field.
+        """
+
+        column = getattr(Student, sort_by)
+
+        if order.lower() == "desc":
+            return (
+                self.db
+                .query(Student)
+                .order_by(desc(column))
+                .all()
+            )
+
+        return (
+            self.db
+            .query(Student)
+            .order_by(asc(column))
+            .all()
+        )
+
+    def get_by_course(self, course: str) -> list[Student]:
+        """
+        Retrieve all students in a specific course.
+        """
+
+        return (
+            self.db
+            .query(Student)
+            .filter(Student.course == course)
+            .all()
+        )
+
+    def search_by_name(self, name: str) -> list[Student]:
+        """
+        Search students by first name.
+        """
+
+        return (
+            self.db
+            .query(Student)
+            .filter(Student.first_name.like(f"%{name}%"))
             .all()
         )
 
