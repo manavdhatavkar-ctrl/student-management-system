@@ -1,5 +1,6 @@
 from typing import Optional
 
+from src.core.logger import logger
 from src.models.student import Student
 from src.repositories.student_repository import StudentRepository
 
@@ -35,6 +36,8 @@ class StudentService:
         if not (0 <= gpa <= 10):
             raise ValueError("GPA must be between 0 and 10.")
 
+        logger.info(f"Creating student: {email}")
+
         # Create Student object
         student = Student(
             first_name=first_name,
@@ -46,7 +49,13 @@ class StudentService:
         )
 
         # Save to database
-        return self.repository.create(student)
+        student = self.repository.create(student)
+
+        logger.info(
+            f"Student created successfully with ID {student.id}"
+        )
+
+        return student
 
     def get_student_by_id(self, student_id: int) -> Student:
         """
