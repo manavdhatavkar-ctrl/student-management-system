@@ -6,6 +6,12 @@ from src.api.dependencies import get_student_service
 from src.schemas.student_schema import StudentCreate, StudentResponse
 from src.services.student_service import StudentService
 
+from src.exceptions.student_exceptions import (
+    StudentAlreadyExistsException,
+    StudentNotFoundException,
+    InvalidGPAException,
+)
+
 router = APIRouter(
     prefix="/students",
     tags=["Students"],
@@ -38,7 +44,13 @@ def create_student(
             gpa=student.gpa,
         )
 
-    except ValueError as error:
+    except StudentAlreadyExistsException as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        )
+
+    except InvalidGPAException as error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
@@ -110,10 +122,10 @@ def get_student(
     try:
         return service.get_student_by_id(student_id)
 
-    except ValueError as error:
+    except StudentNotFoundException as error:
         raise HTTPException(
-            status_code=404,
-            detail=str(error)
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
         )
 
 @router.get(
@@ -173,7 +185,7 @@ def get_students(
         # Return all students
         return service.get_all_students()
 
-    except ValueError as error:
+    except InvalidGPAException as error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
@@ -206,7 +218,19 @@ def update_student(
             gpa=student.gpa,
         )
 
-    except ValueError as error:
+    except StudentNotFoundException as error:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(error),
+        )
+
+    except StudentAlreadyExistsException as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(error),
+        )
+
+    except InvalidGPAException as error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
@@ -230,7 +254,7 @@ def delete_student(
     try:
         service.delete_student(student_id)
 
-    except ValueError as error:
+    except StudentNotFoundException as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(error),

@@ -3,7 +3,11 @@ from typing import Optional
 from src.core.logger import logger
 from src.models.student import Student
 from src.repositories.student_repository import StudentRepository
-
+from src.exceptions.student_exceptions import (
+    StudentAlreadyExistsException,
+    StudentNotFoundException,
+    InvalidGPAException,
+)
 
 class StudentService:
     """
@@ -30,11 +34,11 @@ class StudentService:
         existing_student = self.repository.get_by_email(email)
 
         if existing_student:
-            raise ValueError("Student with this email already exists.")
+            raise StudentAlreadyExistsException(email)
 
         # Validate GPA
         if not (0 <= gpa <= 10):
-            raise ValueError("GPA must be between 0 and 10.")
+            raise InvalidGPAException(gpa)
 
         logger.info(f"Creating student: {email}")
 
@@ -65,7 +69,7 @@ class StudentService:
         student = self.repository.get_by_id(student_id)
 
         if student is None:
-            raise ValueError(f"Student with ID {student_id} does not exist.")
+            raise StudentNotFoundException(student_id)
 
         return student
 
@@ -174,9 +178,7 @@ class StudentService:
         """
 
         if not (0 <= minimum_gpa <= 10):
-            raise ValueError(
-                "GPA must be between 0 and 10."
-            )
+            raise InvalidGPAException(minimum_gpa)
 
         return self.repository.get_by_gpa(minimum_gpa)
 
@@ -208,12 +210,12 @@ class StudentService:
         existing_student = self.repository.get_by_email(email)
 
         if existing_student and existing_student.id != student_id:
-            raise ValueError("Student with this email already exists.")
+            raise StudentAlreadyExistsException(email)
 
         # Validate GPA
         if not (0 <= gpa <= 10):
-            raise ValueError("GPA must be between 0 and 10.")
-
+            raise InvalidGPAException(gpa)
+        
         # Update fields
         student.first_name = first_name
         student.last_name = last_name

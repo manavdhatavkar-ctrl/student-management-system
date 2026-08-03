@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from sqlalchemy import text
 
+from src.models.user import User
 from src.database.base import Base
 from src.database.connection import engine
 from src.api.routes.student_routes import router as student_router
