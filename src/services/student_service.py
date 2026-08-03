@@ -155,6 +155,31 @@ class StudentService:
 
         return self.repository.get_by_course(course)
 
+    def get_students_by_enrollment_year(
+        self,
+        year: int,
+    ) -> list[Student]:
+        """
+        Retrieve students by enrollment year.
+        """
+
+        return self.repository.get_by_enrollment_year(year)
+
+    def get_students_by_gpa(
+        self,
+        minimum_gpa: float,
+    ) -> list[Student]:
+        """
+        Retrieve students whose GPA is greater than or equal to the given value.
+        """
+
+        if not (0 <= minimum_gpa <= 10):
+            raise ValueError(
+                "GPA must be between 0 and 10."
+            )
+
+        return self.repository.get_by_gpa(minimum_gpa)
+
     def search_students_by_name(self, name: str) -> list[Student]:
         """
         Search students by first name.

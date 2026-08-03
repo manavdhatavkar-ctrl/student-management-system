@@ -122,6 +122,8 @@ def get_student(
 )
 def get_students(
     course: str | None = None,
+    year: int | None = None,
+    minimum_gpa: float | None = None,
     limit: int | None = None,
     offset: int = 0,
     sort_by: str | None = None,
@@ -135,6 +137,8 @@ def get_students(
     Retrieve students.
 
     - If course is provided, return students from that course.
+    - If year is provided, return students from that enrollment year.
+    - If minimum_gpa is provided, return students whose GPA is greater than or equal to it.
     - If sort_by is provided, return sorted students.
     - If limit is provided, return paginated students.
     - Otherwise, return all students.
@@ -145,13 +149,20 @@ def get_students(
         if course:
             return service.get_students_by_course(course)
 
+        # Filter by enrollment year
+        if year is not None:
+            return service.get_students_by_enrollment_year(year)
+
+        # Filter by GPA
+        if minimum_gpa is not None:
+            return service.get_students_by_gpa(minimum_gpa)
+
         # Sort students
         if sort_by:
             return service.get_sorted_students(
                 sort_by=sort_by,
                 order=order,
             )
-
         # Pagination
         if limit is not None:
             return service.get_paginated_students(

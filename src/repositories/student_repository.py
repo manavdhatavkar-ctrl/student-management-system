@@ -99,6 +99,21 @@ class StudentRepository:
             .all()
         )
 
+    def get_by_enrollment_year(
+        self,
+        year: int,
+    ) -> list[Student]:
+        """
+        Retrieve students by enrollment year.
+        """
+
+        return (
+            self.db
+            .query(Student)
+            .filter(Student.enrollment_year == year)
+            .all()
+        )
+
     def search_by_name(self, name: str) -> list[Student]:
         """
         Search students by first name.
@@ -120,6 +135,21 @@ class StudentRepository:
             .query(Student)
             .filter(Student.email == email)
             .first()
+        )
+
+    def get_by_gpa(
+        self,
+        minimum_gpa: float,
+    ) -> list[Student]:
+        """
+        Retrieve students whose GPA is greater than or equal to the given value.
+        """
+
+        return (
+            self.db
+            .query(Student)
+            .filter(Student.gpa >= minimum_gpa)
+            .all()
         )
 
     def count(self) -> int:
