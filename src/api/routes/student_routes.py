@@ -2,8 +2,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from src.api.dependencies import get_student_service
-from src.schemas.student_schema import StudentCreate, StudentResponse
+from src.api.dependencies import (
+    get_current_user,
+    get_student_service,
+)
+
+from src.schemas.student_schema import (
+    StudentCreate,
+    StudentResponse,
+)
+
 from src.services.student_service import StudentService
 
 from src.exceptions.student_exceptions import (
@@ -12,9 +20,13 @@ from src.exceptions.student_exceptions import (
     InvalidGPAException,
 )
 
+
 router = APIRouter(
     prefix="/students",
     tags=["Students"],
+    dependencies=[
+        Depends(get_current_user),
+    ],
 )
 
 
@@ -56,6 +68,7 @@ def create_student(
             detail=str(error),
         )
 
+
 @router.get(
     "/search",
     response_model=list[StudentResponse],
@@ -73,6 +86,7 @@ def search_students(
 
     return service.search_students_by_name(name)
 
+
 @router.get("/count")
 def count_students(
     service: Annotated[
@@ -87,6 +101,7 @@ def count_students(
     return {
         "total_students": service.count_students()
     }
+
 
 @router.get("/{student_id}/exists")
 def student_exists(
@@ -105,9 +120,10 @@ def student_exists(
         "exists": service.student_exists(student_id),
     }
 
+
 @router.get(
     "/{student_id}",
-    response_model=StudentResponse
+    response_model=StudentResponse,
 )
 def get_student(
     student_id: int,
@@ -119,6 +135,7 @@ def get_student(
     """
     Retrieve a student by ID.
     """
+
     try:
         return service.get_student_by_id(student_id)
 
@@ -127,6 +144,7 @@ def get_student(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(error),
         )
+
 
 @router.get(
     "",
@@ -150,7 +168,8 @@ def get_students(
 
     - If course is provided, return students from that course.
     - If year is provided, return students from that enrollment year.
-    - If minimum_gpa is provided, return students whose GPA is greater than or equal to it.
+    - If minimum_gpa is provided, return students whose GPA is
+      greater than or equal to it.
     - If sort_by is provided, return sorted students.
     - If limit is provided, return paginated students.
     - Otherwise, return all students.
@@ -175,6 +194,7 @@ def get_students(
                 sort_by=sort_by,
                 order=order,
             )
+
         # Pagination
         if limit is not None:
             return service.get_paginated_students(
@@ -190,6 +210,7 @@ def get_students(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
         )
+
 
 @router.put(
     "/{student_id}",
@@ -235,6 +256,7 @@ def update_student(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
         )
+
 
 @router.delete(
     "/{student_id}",

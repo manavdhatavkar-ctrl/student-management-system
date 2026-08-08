@@ -8,6 +8,7 @@ from src.database.base import Base
 from src.database.connection import engine
 from src.api.routes.student_routes import router as student_router
 from src.api.routes.user_routes import router as user_router
+from src.api.routes.auth_routes import router as auth_router
 from src.exceptions.student_exceptions import (
     StudentAlreadyExistsException,
     StudentNotFoundException,
@@ -71,6 +72,7 @@ register_exception_handlers(app)
 # Register all API routes
 app.include_router(student_router)
 app.include_router(user_router)
+app.include_router(auth_router)
 
 
 @app.get("/", tags=["Home"])
