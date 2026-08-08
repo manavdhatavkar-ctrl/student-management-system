@@ -1,12 +1,21 @@
+import os
+
 from datetime import datetime, timedelta, timezone
 
 from jose import jwt
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 
 # JWT configuration
-SECRET_KEY = "your-super-secret-key-change-this"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+
+SECRET_KEY = os.getenv("JWT_SECRET_KEY")
+ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE_MINUTES = int(
+    os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+)
 
 
 def create_access_token(
@@ -20,11 +29,16 @@ def create_access_token(
     to_encode = data.copy()
 
     if expires_delta:
-        expire = datetime.now(timezone.utc) + expires_delta
+        expire = (
+            datetime.now(timezone.utc)
+            + expires_delta
+        )
     else:
         expire = (
             datetime.now(timezone.utc)
-            + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+            + timedelta(
+                minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+            )
         )
 
     to_encode.update(
@@ -40,6 +54,7 @@ def create_access_token(
     )
 
     return encoded_jwt
+
 
 def decode_access_token(token: str) -> dict:
     """
