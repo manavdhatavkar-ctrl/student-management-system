@@ -1,4 +1,4 @@
-class StudentNotFoundError(Exception):
+class StudentNotFoundException(Exception):
     """
     Raised when a student cannot be found.
     """
@@ -9,23 +9,23 @@ class StudentNotFoundError(Exception):
         )
 
 
-class StudentAlreadyExistsError(Exception):
+class StudentAlreadyExistsException(Exception):
     """
     Raised when a student email already exists.
     """
 
-    def __init__(self):
+    def __init__(self, email: str):
         super().__init__(
-            "Student with this email already exists."
+            f"Student with email '{email}' already exists."
         )
 
 
-class InvalidGPAError(Exception):
+class InvalidGPAException(Exception):
     """
     Raised when GPA is outside the allowed range.
     """
 
-    def __init__(self):
+    def __init__(self, gpa: float):
         super().__init__(
-            "GPA must be between 0 and 10."
+            f"GPA {gpa} is invalid. GPA must be between 0 and 10."
         )

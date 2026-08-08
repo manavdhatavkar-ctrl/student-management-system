@@ -7,7 +7,13 @@ from src.models.user import User
 from src.database.base import Base
 from src.database.connection import engine
 from src.api.routes.student_routes import router as student_router
-
+from src.api.routes.user_routes import router as user_router
+from src.exceptions.student_exceptions import (
+    StudentAlreadyExistsException,
+    StudentNotFoundException,
+    InvalidGPAException,
+)
+from src.handlers.exception_handlers import register_exception_handlers
 
 def test_database_connection() -> None:
     """
@@ -60,8 +66,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+register_exception_handlers(app)
+
 # Register all API routes
 app.include_router(student_router)
+app.include_router(user_router)
 
 
 @app.get("/", tags=["Home"])
