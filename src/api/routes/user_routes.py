@@ -1,6 +1,6 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 
 from src.api.dependencies import (
     get_current_user,
@@ -36,18 +36,11 @@ def register_user(
     Register a new user.
     """
 
-    try:
-        return service.register_user(
-            username=user.username,
-            email=user.email,
-            password=user.password,
-        )
-
-    except ValueError as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(error),
-        )
+    return service.register_user(
+        username=user.username,
+        email=user.email,
+        password=user.password,
+    )
 
 
 @router.get(

@@ -7,11 +7,21 @@ from src.exceptions.student_exceptions import (
     InvalidGPAException,
 )
 
+from src.exceptions.user_exceptions import (
+    UsernameAlreadyExistsException,
+    EmailAlreadyExistsException,
+    InvalidCredentialsException,
+)
+
 
 def register_exception_handlers(app: FastAPI):
     """
     Register all global exception handlers.
     """
+
+    # -----------------------------
+    # Student Exceptions
+    # -----------------------------
 
     @app.exception_handler(StudentNotFoundException)
     async def student_not_found_handler(
@@ -44,6 +54,52 @@ def register_exception_handlers(app: FastAPI):
     ):
         return JSONResponse(
             status_code=400,
+            content={
+                "detail": str(exc),
+            },
+        )
+
+    # -----------------------------
+    # User Exceptions
+    # -----------------------------
+
+    @app.exception_handler(
+        UsernameAlreadyExistsException
+    )
+    async def username_already_exists_handler(
+        request: Request,
+        exc: UsernameAlreadyExistsException,
+    ):
+        return JSONResponse(
+            status_code=409,
+            content={
+                "detail": str(exc),
+            },
+        )
+
+    @app.exception_handler(
+        EmailAlreadyExistsException
+    )
+    async def email_already_exists_handler(
+        request: Request,
+        exc: EmailAlreadyExistsException,
+    ):
+        return JSONResponse(
+            status_code=409,
+            content={
+                "detail": str(exc),
+            },
+        )
+
+    @app.exception_handler(
+        InvalidCredentialsException
+    )
+    async def invalid_credentials_handler(
+        request: Request,
+        exc: InvalidCredentialsException,
+    ):
+        return JSONResponse(
+            status_code=401,
             content={
                 "detail": str(exc),
             },

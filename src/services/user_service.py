@@ -2,6 +2,12 @@ from src.core.security import hash_password, verify_password
 from src.models.user import User
 from src.repositories.user_repository import UserRepository
 
+from src.exceptions.user_exceptions import (
+    UsernameAlreadyExistsException,
+    EmailAlreadyExistsException,
+    InvalidCredentialsException,
+)
+
 
 class UserService:
     """
@@ -27,8 +33,8 @@ class UserService:
         )
 
         if existing_username:
-            raise ValueError(
-                "Username is already taken."
+            raise UsernameAlreadyExistsException(
+                username
             )
 
         # Check if email already exists
@@ -37,11 +43,11 @@ class UserService:
         )
 
         if existing_email:
-            raise ValueError(
-                "Email is already registered."
+            raise EmailAlreadyExistsException(
+                email
             )
 
-        # Hash the password before storing it
+        # Hash password before storing it
         hashed_password = hash_password(password)
 
         # Create User object
@@ -67,9 +73,7 @@ class UserService:
         user = self.repository.get_by_email(email)
 
         if user is None:
-            raise ValueError(
-                "Invalid email or password."
-            )
+            raise InvalidCredentialsException()
 
         # Verify password
         password_valid = verify_password(
@@ -78,8 +82,6 @@ class UserService:
         )
 
         if not password_valid:
-            raise ValueError(
-                "Invalid email or password."
-            )
+            raise InvalidCredentialsException()
 
         return user
