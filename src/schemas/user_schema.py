@@ -35,6 +35,8 @@ class UserResponse(BaseModel):
 
     email: EmailStr
 
+    role: str
+
     created_at: datetime
 
     updated_at: datetime

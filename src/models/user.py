@@ -35,6 +35,13 @@ class User(Base):
         nullable=False,
     )
 
+    role: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="user",
+        server_default="user",
+    )
+
     created_at = mapped_column(
         TIMESTAMP,
         server_default=func.now(),

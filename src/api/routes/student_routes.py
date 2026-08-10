@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from src.api.dependencies import (
     get_current_user,
     get_student_service,
+    require_admin,
 )
 
 from src.schemas.student_schema import (
@@ -34,6 +35,9 @@ router = APIRouter(
     "",
     response_model=StudentResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[
+        Depends(require_admin),
+    ],
 )
 def create_student(
     student: StudentCreate,
@@ -215,6 +219,9 @@ def get_students(
 @router.put(
     "/{student_id}",
     response_model=StudentResponse,
+    dependencies=[
+        Depends(require_admin),
+    ],
 )
 def update_student(
     student_id: int,
@@ -261,6 +268,9 @@ def update_student(
 @router.delete(
     "/{student_id}",
     status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[
+        Depends(require_admin),
+    ],
 )
 def delete_student(
     student_id: int,
