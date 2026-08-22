@@ -1,6 +1,25 @@
+# Virtual environment
 venv/
+
+# Python cache
 __pycache__/
 *.pyc
+
+# Environment variables / secrets
 .env
+
+# VS Code
 .vscode/
+
+# Pytest cache
+.pytest_cache/
+
+# Test / coverage files
+.coverage
+htmlcov/
+
+# Logs
+*.log
+
+# Local temporary file
 user manav_test2@example.com.txt

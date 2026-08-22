@@ -18,6 +18,37 @@ DB_PASSWORD = os.getenv("DB_PASSWORD")
 DB_NAME = os.getenv("DB_NAME")
 
 
+if not DB_HOST:
+    raise RuntimeError(
+        "DB_HOST is not configured."
+    )
+
+if not DB_USER:
+    raise RuntimeError(
+        "DB_USER is not configured."
+    )
+
+if not DB_PASSWORD:
+    raise RuntimeError(
+        "DB_PASSWORD is not configured."
+    )
+
+if not DB_NAME:
+    raise RuntimeError(
+        "DB_NAME is not configured."
+    )
+
+
+# Test database configuration
+
+TEST_DB_NAME = os.getenv("TEST_DB_NAME")
+
+if not TEST_DB_NAME:
+    raise RuntimeError(
+        "TEST_DB_NAME is not configured."
+    )
+
+
 # JWT configuration
 
 JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY")
