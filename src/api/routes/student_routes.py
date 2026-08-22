@@ -48,6 +48,8 @@ def create_student(
 ):
     """
     Create a new student.
+
+    Admin access is required.
     """
 
     try:
@@ -141,7 +143,9 @@ def get_student(
     """
 
     try:
-        return service.get_student_by_id(student_id)
+        return service.get_student_by_id(
+            student_id
+        )
 
     except StudentNotFoundException as error:
         raise HTTPException(
@@ -182,15 +186,21 @@ def get_students(
     try:
         # Filter by course
         if course:
-            return service.get_students_by_course(course)
+            return service.get_students_by_course(
+                course
+            )
 
         # Filter by enrollment year
         if year is not None:
-            return service.get_students_by_enrollment_year(year)
+            return service.get_students_by_enrollment_year(
+                year
+            )
 
-        # Filter by GPA
+        # Filter by minimum GPA
         if minimum_gpa is not None:
-            return service.get_students_by_gpa(minimum_gpa)
+            return service.get_students_by_gpa(
+                minimum_gpa
+            )
 
         # Sort students
         if sort_by:
@@ -215,6 +225,12 @@ def get_students(
             detail=str(error),
         )
 
+    except ValueError as error:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(error),
+        )
+
 
 @router.put(
     "/{student_id}",
@@ -233,6 +249,8 @@ def update_student(
 ):
     """
     Update an existing student.
+
+    Admin access is required.
     """
 
     try:
@@ -281,10 +299,14 @@ def delete_student(
 ):
     """
     Delete a student by ID.
+
+    Admin access is required.
     """
 
     try:
-        service.delete_student(student_id)
+        service.delete_student(
+            student_id
+        )
 
     except StudentNotFoundException as error:
         raise HTTPException(

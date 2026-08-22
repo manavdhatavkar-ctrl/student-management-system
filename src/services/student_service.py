@@ -1,13 +1,13 @@
-from typing import Optional
-
 from src.core.logger import logger
 from src.models.student import Student
 from src.repositories.student_repository import StudentRepository
+
 from src.exceptions.student_exceptions import (
     StudentAlreadyExistsException,
     StudentNotFoundException,
     InvalidGPAException,
 )
+
 
 class StudentService:
     """
@@ -30,19 +30,18 @@ class StudentService:
         Create a new student after validating business rules.
         """
 
-        # Check if email already exists
         existing_student = self.repository.get_by_email(email)
 
         if existing_student:
             raise StudentAlreadyExistsException(email)
 
-        # Validate GPA
         if not (0 <= gpa <= 10):
             raise InvalidGPAException(gpa)
 
-        logger.info(f"Creating student: {email}")
+        logger.info(
+            f"Creating student: {email}"
+        )
 
-        # Create Student object
         student = Student(
             first_name=first_name,
             last_name=last_name,
@@ -52,7 +51,6 @@ class StudentService:
             gpa=gpa,
         )
 
-        # Save to database
         student = self.repository.create(student)
 
         logger.info(
@@ -61,19 +59,28 @@ class StudentService:
 
         return student
 
-    def get_student_by_id(self, student_id: int) -> Student:
+    def get_student_by_id(
+        self,
+        student_id: int,
+    ) -> Student:
         """
         Retrieve a student by ID.
         """
 
-        student = self.repository.get_by_id(student_id)
+        student = self.repository.get_by_id(
+            student_id
+        )
 
         if student is None:
-            raise StudentNotFoundException(student_id)
+            raise StudentNotFoundException(
+                student_id
+            )
 
         return student
 
-    def get_all_students(self) -> list[Student]:
+    def get_all_students(
+        self,
+    ) -> list[Student]:
         """
         Retrieve all students.
         """
@@ -89,16 +96,20 @@ class StudentService:
         Retrieve students using pagination.
         """
 
-        # Validate limit
         if limit < 1:
-            raise ValueError("Limit must be at least 1.")
+            raise ValueError(
+                "Limit must be at least 1."
+            )
 
         if limit > 100:
-            raise ValueError("Limit cannot exceed 100.")
+            raise ValueError(
+                "Limit cannot exceed 100."
+            )
 
-        # Validate offset
         if offset < 0:
-            raise ValueError("Offset cannot be negative.")
+            raise ValueError(
+                "Offset cannot be negative."
+            )
 
         return self.repository.get_paginated(
             limit=limit,
@@ -128,7 +139,10 @@ class StudentService:
                 f"Cannot sort by '{sort_by}'."
             )
 
-        if order.lower() not in ["asc", "desc"]:
+        if order.lower() not in [
+            "asc",
+            "desc",
+        ]:
             raise ValueError(
                 "Order must be either 'asc' or 'desc'."
             )
@@ -138,26 +152,38 @@ class StudentService:
             order=order,
         )
 
-    def count_students(self) -> int:
+    def count_students(
+        self,
+    ) -> int:
         """
         Return the total number of students.
         """
 
         return self.repository.count()
 
-    def student_exists(self, student_id: int) -> bool:
+    def student_exists(
+        self,
+        student_id: int,
+    ) -> bool:
         """
         Check whether a student exists.
         """
 
-        return self.repository.exists(student_id)
+        return self.repository.exists(
+            student_id
+        )
 
-    def get_students_by_course(self, course: str) -> list[Student]:
+    def get_students_by_course(
+        self,
+        course: str,
+    ) -> list[Student]:
         """
         Retrieve all students belonging to a specific course.
         """
 
-        return self.repository.get_by_course(course)
+        return self.repository.get_by_course(
+            course
+        )
 
     def get_students_by_enrollment_year(
         self,
@@ -167,27 +193,39 @@ class StudentService:
         Retrieve students by enrollment year.
         """
 
-        return self.repository.get_by_enrollment_year(year)
+        return self.repository.get_by_enrollment_year(
+            year
+        )
 
     def get_students_by_gpa(
         self,
         minimum_gpa: float,
     ) -> list[Student]:
         """
-        Retrieve students whose GPA is greater than or equal to the given value.
+        Retrieve students whose GPA is greater than
+        or equal to the given value.
         """
 
         if not (0 <= minimum_gpa <= 10):
-            raise InvalidGPAException(minimum_gpa)
+            raise InvalidGPAException(
+                minimum_gpa
+            )
 
-        return self.repository.get_by_gpa(minimum_gpa)
+        return self.repository.get_by_gpa(
+            minimum_gpa
+        )
 
-    def search_students_by_name(self, name: str) -> list[Student]:
+    def search_students_by_name(
+        self,
+        name: str,
+    ) -> list[Student]:
         """
         Search students by first name.
         """
 
-        return self.repository.search_by_name(name)
+        return self.repository.search_by_name(
+            name
+        )
 
     def update_student(
         self,
@@ -203,20 +241,29 @@ class StudentService:
         Update an existing student's information.
         """
 
-        # Check if student exists
-        student = self.get_student_by_id(student_id)
+        student = self.get_student_by_id(
+            student_id
+        )
 
-        # Check if another student already uses this email
-        existing_student = self.repository.get_by_email(email)
+        existing_student = (
+            self.repository.get_by_email(
+                email
+            )
+        )
 
-        if existing_student and existing_student.id != student_id:
-            raise StudentAlreadyExistsException(email)
+        if (
+            existing_student
+            and existing_student.id != student_id
+        ):
+            raise StudentAlreadyExistsException(
+                email
+            )
 
-        # Validate GPA
         if not (0 <= gpa <= 10):
-            raise InvalidGPAException(gpa)
-        
-        # Update fields
+            raise InvalidGPAException(
+                gpa
+            )
+
         student.first_name = first_name
         student.last_name = last_name
         student.email = email
@@ -224,15 +271,22 @@ class StudentService:
         student.enrollment_year = enrollment_year
         student.gpa = gpa
 
-        return self.repository.update(student)
+        return self.repository.update(
+            student
+        )
 
-    def delete_student(self, student_id: int) -> None:
+    def delete_student(
+        self,
+        student_id: int,
+    ) -> None:
         """
         Delete a student by ID.
         """
 
-        # Check if student exists
-        student = self.get_student_by_id(student_id)
+        student = self.get_student_by_id(
+            student_id
+        )
 
-        # Delete the student
-        self.repository.delete(student)
+        self.repository.delete(
+            student
+        )
