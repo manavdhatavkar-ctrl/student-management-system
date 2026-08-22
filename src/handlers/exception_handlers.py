@@ -1,27 +1,25 @@
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from src.exceptions.student_exceptions import (
+    InvalidGPAException,
     StudentAlreadyExistsException,
     StudentNotFoundException,
-    InvalidGPAException,
 )
 
 from src.exceptions.user_exceptions import (
-    UsernameAlreadyExistsException,
     EmailAlreadyExistsException,
     InvalidCredentialsException,
+    UsernameAlreadyExistsException,
 )
 
 
-def register_exception_handlers(app: FastAPI):
+def register_exception_handlers(
+    app: FastAPI,
+) -> None:
     """
     Register all global exception handlers.
     """
-
-    # -----------------------------
-    # Student Exceptions
-    # -----------------------------
 
     @app.exception_handler(StudentNotFoundException)
     async def student_not_found_handler(
@@ -29,7 +27,7 @@ def register_exception_handlers(app: FastAPI):
         exc: StudentNotFoundException,
     ):
         return JSONResponse(
-            status_code=404,
+            status_code=status.HTTP_404_NOT_FOUND,
             content={
                 "detail": str(exc),
             },
@@ -41,7 +39,7 @@ def register_exception_handlers(app: FastAPI):
         exc: StudentAlreadyExistsException,
     ):
         return JSONResponse(
-            status_code=409,
+            status_code=status.HTTP_409_CONFLICT,
             content={
                 "detail": str(exc),
             },
@@ -53,15 +51,11 @@ def register_exception_handlers(app: FastAPI):
         exc: InvalidGPAException,
     ):
         return JSONResponse(
-            status_code=400,
+            status_code=status.HTTP_400_BAD_REQUEST,
             content={
                 "detail": str(exc),
             },
         )
-
-    # -----------------------------
-    # User Exceptions
-    # -----------------------------
 
     @app.exception_handler(
         UsernameAlreadyExistsException
@@ -71,7 +65,7 @@ def register_exception_handlers(app: FastAPI):
         exc: UsernameAlreadyExistsException,
     ):
         return JSONResponse(
-            status_code=409,
+            status_code=status.HTTP_409_CONFLICT,
             content={
                 "detail": str(exc),
             },
@@ -85,7 +79,7 @@ def register_exception_handlers(app: FastAPI):
         exc: EmailAlreadyExistsException,
     ):
         return JSONResponse(
-            status_code=409,
+            status_code=status.HTTP_409_CONFLICT,
             content={
                 "detail": str(exc),
             },
@@ -99,7 +93,7 @@ def register_exception_handlers(app: FastAPI):
         exc: InvalidCredentialsException,
     ):
         return JSONResponse(
-            status_code=401,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             content={
                 "detail": str(exc),
             },

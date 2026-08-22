@@ -1,11 +1,9 @@
 from sqlalchemy import (
+    DECIMAL,
     Integer,
     String,
-    Date,
-    Enum,
-    DECIMAL,
     TIMESTAMP,
-    func
+    func,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -18,47 +16,47 @@ class Student(Base):
     id: Mapped[int] = mapped_column(
         Integer,
         primary_key=True,
-        autoincrement=True
+        autoincrement=True,
     )
 
     first_name: Mapped[str] = mapped_column(
         String(50),
-        nullable=False
+        nullable=False,
     )
 
     last_name: Mapped[str] = mapped_column(
         String(50),
-        nullable=False
+        nullable=False,
     )
 
     email: Mapped[str] = mapped_column(
         String(100),
         unique=True,
-        nullable=False
+        nullable=False,
     )
 
     course: Mapped[str] = mapped_column(
         String(100),
-        nullable=False
+        nullable=False,
     )
 
     enrollment_year: Mapped[int] = mapped_column(
         Integer,
-        nullable=False
+        nullable=False,
     )
 
     gpa: Mapped[float] = mapped_column(
         DECIMAL(3, 2),
-        nullable=False
+        nullable=False,
     )
 
     created_at = mapped_column(
         TIMESTAMP,
-        server_default=func.now()
+        server_default=func.now(),
     )
 
     updated_at = mapped_column(
         TIMESTAMP,
         server_default=func.now(),
-        onupdate=func.now()
+        onupdate=func.now(),
     )
