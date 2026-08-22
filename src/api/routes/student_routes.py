@@ -7,19 +7,11 @@ from src.api.dependencies import (
     get_student_service,
     require_admin,
 )
-
 from src.schemas.student_schema import (
     StudentCreate,
     StudentResponse,
 )
-
 from src.services.student_service import StudentService
-
-from src.exceptions.student_exceptions import (
-    StudentAlreadyExistsException,
-    StudentNotFoundException,
-    InvalidGPAException,
-)
 
 
 router = APIRouter(
@@ -52,27 +44,14 @@ def create_student(
     Admin access is required.
     """
 
-    try:
-        return service.create_student(
-            first_name=student.first_name,
-            last_name=student.last_name,
-            email=student.email,
-            course=student.course,
-            enrollment_year=student.enrollment_year,
-            gpa=student.gpa,
-        )
-
-    except StudentAlreadyExistsException as error:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=str(error),
-        )
-
-    except InvalidGPAException as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(error),
-        )
+    return service.create_student(
+        first_name=student.first_name,
+        last_name=student.last_name,
+        email=student.email,
+        course=student.course,
+        enrollment_year=student.enrollment_year,
+        gpa=student.gpa,
+    )
 
 
 @router.get(
@@ -105,7 +84,7 @@ def count_students(
     """
 
     return {
-        "total_students": service.count_students()
+        "total_students": service.count_students(),
     }
 
 
@@ -142,16 +121,7 @@ def get_student(
     Retrieve a student by ID.
     """
 
-    try:
-        return service.get_student_by_id(
-            student_id
-        )
-
-    except StudentNotFoundException as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(error),
-        )
+    return service.get_student_by_id(student_id)
 
 
 @router.get(
@@ -159,6 +129,10 @@ def get_student(
     response_model=list[StudentResponse],
 )
 def get_students(
+    service: Annotated[
+        StudentService,
+        Depends(get_student_service),
+    ],
     course: str | None = None,
     year: int | None = None,
     minimum_gpa: float | None = None,
@@ -166,70 +140,53 @@ def get_students(
     offset: int = 0,
     sort_by: str | None = None,
     order: str = "asc",
-    service: Annotated[
-        StudentService,
-        Depends(get_student_service),
-    ] = None,
 ):
     """
     Retrieve students.
 
-    - If course is provided, return students from that course.
-    - If year is provided, return students from that enrollment year.
-    - If minimum_gpa is provided, return students whose GPA is
-      greater than or equal to it.
-    - If sort_by is provided, return sorted students.
-    - If limit is provided, return paginated students.
-    - Otherwise, return all students.
+    - Filter by course.
+    - Filter by enrollment year.
+    - Filter by minimum GPA.
+    - Sort by an allowed field.
+    - Apply pagination.
+    - Return all students when no query options are provided.
     """
 
     try:
-        # Filter by course
         if course:
             return service.get_students_by_course(
                 course
             )
 
-        # Filter by enrollment year
         if year is not None:
             return service.get_students_by_enrollment_year(
                 year
             )
 
-        # Filter by minimum GPA
         if minimum_gpa is not None:
             return service.get_students_by_gpa(
                 minimum_gpa
             )
 
-        # Sort students
         if sort_by:
             return service.get_sorted_students(
                 sort_by=sort_by,
                 order=order,
             )
 
-        # Pagination
         if limit is not None:
             return service.get_paginated_students(
                 limit=limit,
                 offset=offset,
             )
 
-        # Return all students
         return service.get_all_students()
-
-    except InvalidGPAException as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(error),
-        )
 
     except ValueError as error:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(error),
-        )
+        ) from error
 
 
 @router.put(
@@ -253,34 +210,15 @@ def update_student(
     Admin access is required.
     """
 
-    try:
-        return service.update_student(
-            student_id=student_id,
-            first_name=student.first_name,
-            last_name=student.last_name,
-            email=student.email,
-            course=student.course,
-            enrollment_year=student.enrollment_year,
-            gpa=student.gpa,
-        )
-
-    except StudentNotFoundException as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(error),
-        )
-
-    except StudentAlreadyExistsException as error:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=str(error),
-        )
-
-    except InvalidGPAException as error:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(error),
-        )
+    return service.update_student(
+        student_id=student_id,
+        first_name=student.first_name,
+        last_name=student.last_name,
+        email=student.email,
+        course=student.course,
+        enrollment_year=student.enrollment_year,
+        gpa=student.gpa,
+    )
 
 
 @router.delete(
@@ -303,13 +241,4 @@ def delete_student(
     Admin access is required.
     """
 
-    try:
-        service.delete_student(
-            student_id
-        )
-
-    except StudentNotFoundException as error:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=str(error),
-        )
+    service.delete_student(student_id)

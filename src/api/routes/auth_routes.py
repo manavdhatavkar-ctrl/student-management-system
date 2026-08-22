@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends
 from fastapi.security import OAuth2PasswordRequestForm
 
 from src.api.dependencies import get_user_service
-from src.services.user_service import UserService
 from src.core.jwt import create_access_token
+from src.services.user_service import UserService
 
 
 router = APIRouter(
