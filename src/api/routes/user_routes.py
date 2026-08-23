@@ -24,6 +24,24 @@ router = APIRouter(
     "/register",
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
+    summary="Register user",
+    description=(
+        "Create a new user account. "
+        "New users are assigned the default role `user`."
+    ),
+    responses={
+        201: {
+            "description": "User registered successfully."
+        },
+        409: {
+            "description": (
+                "Username or email is already registered."
+            )
+        },
+        422: {
+            "description": "Invalid registration data."
+        },
+    },
 )
 def register_user(
     user: UserCreate,
@@ -46,6 +64,18 @@ def register_user(
 @router.get(
     "/me",
     response_model=UserResponse,
+    summary="Get current user profile",
+    description=(
+        "Return the profile of the currently authenticated user."
+    ),
+    responses={
+        200: {
+            "description": "Current user profile returned."
+        },
+        401: {
+            "description": "Authentication required."
+        },
+    },
 )
 def get_my_profile(
     current_user: Annotated[

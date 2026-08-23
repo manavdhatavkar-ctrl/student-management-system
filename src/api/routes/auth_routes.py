@@ -14,7 +14,25 @@ router = APIRouter(
 )
 
 
-@router.post("/login")
+@router.post(
+    "/login",
+    summary="Login user",
+    description=(
+        "Authenticate a user using email and password "
+        "and return a JWT access token."
+    ),
+    responses={
+        200: {
+            "description": "Login successful."
+        },
+        401: {
+            "description": "Invalid email or password."
+        },
+        422: {
+            "description": "Invalid request data."
+        },
+    },
+)
 def login_user(
     form_data: Annotated[
         OAuth2PasswordRequestForm,

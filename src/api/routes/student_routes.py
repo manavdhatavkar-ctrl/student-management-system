@@ -30,6 +30,28 @@ router = APIRouter(
     dependencies=[
         Depends(require_admin),
     ],
+    summary="Create student",
+    description=(
+        "Create a new student record. "
+        "Admin access is required."
+    ),
+    responses={
+        201: {
+            "description": "Student created successfully."
+        },
+        401: {
+            "description": "Authentication required."
+        },
+        403: {
+            "description": "Admin access required."
+        },
+        409: {
+            "description": "Student email already exists."
+        },
+        422: {
+            "description": "Invalid student data."
+        },
+    },
 )
 def create_student(
     student: StudentCreate,
@@ -38,12 +60,6 @@ def create_student(
         Depends(get_student_service),
     ],
 ):
-    """
-    Create a new student.
-
-    Admin access is required.
-    """
-
     return service.create_student(
         first_name=student.first_name,
         last_name=student.last_name,
@@ -57,6 +73,18 @@ def create_student(
 @router.get(
     "/search",
     response_model=list[StudentResponse],
+    summary="Search students by name",
+    description=(
+        "Search student records using the student's first name."
+    ),
+    responses={
+        200: {
+            "description": "Matching students returned."
+        },
+        401: {
+            "description": "Authentication required."
+        },
+    },
 )
 def search_students(
     name: str,
@@ -65,30 +93,48 @@ def search_students(
         Depends(get_student_service),
     ],
 ):
-    """
-    Search students by first name.
-    """
-
     return service.search_students_by_name(name)
 
 
-@router.get("/count")
+@router.get(
+    "/count",
+    summary="Count students",
+    description="Return the total number of student records.",
+    responses={
+        200: {
+            "description": "Student count returned."
+        },
+        401: {
+            "description": "Authentication required."
+        },
+    },
+)
 def count_students(
     service: Annotated[
         StudentService,
         Depends(get_student_service),
     ],
 ):
-    """
-    Return the total number of students.
-    """
-
     return {
         "total_students": service.count_students(),
     }
 
 
-@router.get("/{student_id}/exists")
+@router.get(
+    "/{student_id}/exists",
+    summary="Check student existence",
+    description=(
+        "Check whether a student record exists for the given ID."
+    ),
+    responses={
+        200: {
+            "description": "Existence result returned."
+        },
+        401: {
+            "description": "Authentication required."
+        },
+    },
+)
 def student_exists(
     student_id: int,
     service: Annotated[
@@ -96,10 +142,6 @@ def student_exists(
         Depends(get_student_service),
     ],
 ):
-    """
-    Check whether a student exists.
-    """
-
     return {
         "student_id": student_id,
         "exists": service.student_exists(student_id),
@@ -109,6 +151,21 @@ def student_exists(
 @router.get(
     "/{student_id}",
     response_model=StudentResponse,
+    summary="Get student by ID",
+    description=(
+        "Return a single student record using its unique ID."
+    ),
+    responses={
+        200: {
+            "description": "Student returned successfully."
+        },
+        401: {
+            "description": "Authentication required."
+        },
+        404: {
+            "description": "Student not found."
+        },
+    },
 )
 def get_student(
     student_id: int,
@@ -117,16 +174,30 @@ def get_student(
         Depends(get_student_service),
     ],
 ):
-    """
-    Retrieve a student by ID.
-    """
-
     return service.get_student_by_id(student_id)
 
 
 @router.get(
     "",
     response_model=list[StudentResponse],
+    summary="List students",
+    description=(
+        "Return student records with optional filtering, "
+        "sorting, and pagination."
+    ),
+    responses={
+        200: {
+            "description": "Student list returned successfully."
+        },
+        400: {
+            "description": (
+                "Invalid GPA, pagination, or sorting parameters."
+            )
+        },
+        401: {
+            "description": "Authentication required."
+        },
+    },
 )
 def get_students(
     service: Annotated[
@@ -141,17 +212,6 @@ def get_students(
     sort_by: str | None = None,
     order: str = "asc",
 ):
-    """
-    Retrieve students.
-
-    - Filter by course.
-    - Filter by enrollment year.
-    - Filter by minimum GPA.
-    - Sort by an allowed field.
-    - Apply pagination.
-    - Return all students when no query options are provided.
-    """
-
     try:
         if course:
             return service.get_students_by_course(
@@ -195,6 +255,31 @@ def get_students(
     dependencies=[
         Depends(require_admin),
     ],
+    summary="Update student",
+    description=(
+        "Update an existing student record. "
+        "Admin access is required."
+    ),
+    responses={
+        200: {
+            "description": "Student updated successfully."
+        },
+        401: {
+            "description": "Authentication required."
+        },
+        403: {
+            "description": "Admin access required."
+        },
+        404: {
+            "description": "Student not found."
+        },
+        409: {
+            "description": "Student email already exists."
+        },
+        422: {
+            "description": "Invalid student data."
+        },
+    },
 )
 def update_student(
     student_id: int,
@@ -204,12 +289,6 @@ def update_student(
         Depends(get_student_service),
     ],
 ):
-    """
-    Update an existing student.
-
-    Admin access is required.
-    """
-
     return service.update_student(
         student_id=student_id,
         first_name=student.first_name,
@@ -227,6 +306,25 @@ def update_student(
     dependencies=[
         Depends(require_admin),
     ],
+    summary="Delete student",
+    description=(
+        "Delete a student record. "
+        "Admin access is required."
+    ),
+    responses={
+        204: {
+            "description": "Student deleted successfully."
+        },
+        401: {
+            "description": "Authentication required."
+        },
+        403: {
+            "description": "Admin access required."
+        },
+        404: {
+            "description": "Student not found."
+        },
+    },
 )
 def delete_student(
     student_id: int,
@@ -235,10 +333,4 @@ def delete_student(
         Depends(get_student_service),
     ],
 ):
-    """
-    Delete a student by ID.
-
-    Admin access is required.
-    """
-
     service.delete_student(student_id)
